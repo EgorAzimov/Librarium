@@ -1,0 +1,9 @@
+{
+  "name": "Librarium: Codex Suite",
+  "description": "Единая экосистема для создания, редактирования и публикации книг. Полный цикл: от идеи до дистрибуции.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}

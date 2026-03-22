@@ -1,0 +1,84 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:slnt,wght@-10..0,100..900&family=JetBrains+Mono:wght@100..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Playfair Display", serif;
+}
+
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-blur: 20px;
+}
+
+@layer base {
+  body {
+    @apply antialiased text-slate-900 bg-[#fbfbfb] selection:bg-indigo-100 selection:text-indigo-900;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Zero Latency Cursor */
+  .cursor-pulse {
+    animation: cursor-pulse 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes cursor-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(1.1); }
+  }
+
+  /* Invisible UI transitions */
+  .invisible-ui {
+    @apply transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)];
+  }
+
+  .invisible-ui-hidden {
+    @apply opacity-0 translate-y-4 pointer-events-none blur-sm;
+  }
+
+  .invisible-ui-visible {
+    @apply opacity-100 translate-y-0 pointer-events-auto blur-none;
+  }
+
+  /* Glassmorphism utility */
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--glass-border);
+  }
+
+  .glass-dark {
+    background: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* Custom Scrollbar for Minimalist Look */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.markdown-body {
+  @apply font-serif leading-relaxed text-lg;
+}
+
+.markdown-body h1 { @apply text-4xl font-bold mb-8 mt-12; }
+.markdown-body h2 { @apply text-3xl font-bold mb-6 mt-10; }
+.markdown-body p { @apply mb-6; }

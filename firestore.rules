@@ -1,0 +1,118 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: users
+    // Fields: uid, displayName, email, photoURL, role
+    //
+    // Collection: projects
+    // Fields: title, description, authorId, status, metadata, createdAt, updatedAt
+    //
+    // Collection: projects/{projectId}/chapters
+    // Fields: projectId, title, content, order, type, status
+    //
+    // Collection: projects/{projectId}/characters
+    // Fields: projectId, name, description, traits, motivation, imageUrl
+    //
+    // Collection: projects/{projectId}/locations
+    // Fields: projectId, name, description, mapUrl
+    //
+    // Collection: projects/{projectId}/timeline
+    // Fields: projectId, title, date, description, chapterId
+    //
+    // Collection: projects/{projectId}/tasks
+    // Fields: projectId, title, assigneeId, status, dueDate, priority
+    //
+    // Collection: projects/{projectId}/comments
+    // Fields: projectId, chapterId, authorId, text, selection, type, resolved, createdAt
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "anilimovegor@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isProjectMember(projectId) {
+      let project = get(/databases/$(database)/documents/projects/$(projectId)).data;
+      return isAuthenticated() && (project.authorId == request.auth.uid || isAdmin());
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId) && hasRequiredFields(['uid', 'displayName', 'email', 'role']);
+      allow update: if isOwner(userId) || isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && hasRequiredFields(['title', 'authorId', 'status']);
+      allow update: if isProjectMember(projectId) || isAdmin();
+      allow delete: if isAdmin() || (isAuthenticated() && resource.data.authorId == request.auth.uid);
+
+      match /chapters/{chapterId} {
+        allow read, write: if isProjectMember(projectId);
+      }
+      match /characters/{characterId} {
+        allow read, write: if isProjectMember(projectId);
+      }
+      match /locations/{locationId} {
+        allow read, write: if isProjectMember(projectId);
+      }
+      match /timeline/{eventId} {
+        allow read, write: if isProjectMember(projectId);
+      }
+      match /tasks/{taskId} {
+        allow read, write: if isProjectMember(projectId);
+      }
+      match /comments/{commentId} {
+        allow read, write: if isProjectMember(projectId);
+      }
+      match /wiki/{entryId} {
+        allow read, write: if isProjectMember(projectId);
+      }
+      match /moodboards/{boardId} {
+        allow read, write: if isProjectMember(projectId);
+      }
+      match /legal-docs/{docId} {
+        allow read, write: if isProjectMember(projectId);
+      }
+      match /live-posts/{postId} {
+        allow read: if isAuthenticated();
+        allow write: if isProjectMember(projectId);
+      }
+      match /votes/{voteId} {
+        allow read: if isAuthenticated();
+        allow write: if isProjectMember(projectId);
+      }
+      match /web-assets/{assetId} {
+        allow read, write: if isProjectMember(projectId);
+      }
+    }
+  }
+}

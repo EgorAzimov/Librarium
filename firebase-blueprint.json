@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "User": {
+      "title": "Пользователь",
+      "description": "Профиль пользователя в системе Librarium",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "ID пользователя Firebase Auth" },
+        "displayName": { "type": "string", "description": "Отображаемое имя" },
+        "email": { "type": "string", "description": "Электронная почта" },
+        "photoURL": { "type": "string", "description": "URL аватара" },
+        "role": { "type": "string", "enum": ["admin", "publisher", "manager", "author", "editor", "typesetter", "designer", "beta-reader"], "description": "Роль в системе" }
+      },
+      "required": ["uid", "displayName", "email", "role"]
+    },
+    "Project": {
+      "title": "Проект (Книга)",
+      "description": "Основная сущность книги",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Название книги" },
+        "description": { "type": "string", "description": "Аннотация" },
+        "authorId": { "type": "string", "description": "ID автора (владельца)" },
+        "status": { "type": "string", "enum": ["planning", "writing", "editing", "proofreading", "typesetting", "cover-design", "published"], "description": "Текущий статус" },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "isbn": { "type": "string" },
+            "udk": { "type": "string" },
+            "bbk": { "type": "string" },
+            "genres": { "type": "array", "items": { "type": "string" } },
+            "targetAudience": { "type": "string" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "authorId", "status"]
+    },
+    "Chapter": {
+      "title": "Глава",
+      "description": "Глава или сцена книги",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string", "description": "Текст главы в формате Markdown/HTML" },
+        "order": { "type": "integer" },
+        "type": { "type": "string", "enum": ["part", "chapter", "scene"] },
+        "status": { "type": "string", "enum": ["draft", "review", "final"] }
+      },
+      "required": ["projectId", "title", "order", "type"]
+    },
+    "Character": {
+      "title": "Персонаж",
+      "description": "Карточка персонажа для библии мира",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "traits": { "type": "string" },
+        "motivation": { "type": "string" },
+        "imageUrl": { "type": "string" }
+      },
+      "required": ["projectId", "name"]
+    },
+    "Location": {
+      "title": "Локация",
+      "description": "Описание места действия",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "mapUrl": { "type": "string" }
+      },
+      "required": ["projectId", "name"]
+    },
+    "TimelineEvent": {
+      "title": "Событие хронологии",
+      "description": "Событие на временной шкале",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "description": { "type": "string" },
+        "chapterId": { "type": "string" }
+      },
+      "required": ["projectId", "title", "date"]
+    },
+    "Task": {
+      "title": "Задача",
+      "description": "Задача в рамках производственного цикла",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "title": { "type": "string" },
+        "assigneeId": { "type": "string" },
+        "status": { "type": "string", "enum": ["todo", "in-progress", "review", "done"] },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "critical"] }
+      },
+      "required": ["projectId", "title", "status"]
+    },
+    "Comment": {
+      "title": "Комментарий/Правка",
+      "description": "Комментарий редактора или бета-ридера",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "chapterId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "text": { "type": "string" },
+        "selection": { "type": "string", "description": "Выделенный текст, к которому относится комментарий" },
+        "type": { "type": "string", "enum": ["plot", "style", "grammar", "other"] },
+        "resolved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "chapterId", "authorId", "text"]
+    },
+    "WikiEntry": {
+      "title": "Запись Вики",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string", "enum": ["term", "date", "class", "other"] }
+      }
+    },
+    "Moodboard": {
+      "title": "Мудборд",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "title": { "type": "string" },
+        "assets": { "type": "array" }
+      }
+    },
+    "LegalDoc": {
+      "title": "Юридический документ",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["contract", "deposit", "rights"] },
+        "content": { "type": "string" },
+        "hash": { "type": "string" }
+      }
+    },
+    "LivePost": {
+      "title": "Пост живой книги",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "chapterId": { "type": "string" },
+        "donations": { "type": "number" }
+      }
+    },
+    "PlotVote": {
+      "title": "Голосование",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "question": { "type": "string" },
+        "options": { "type": "array" },
+        "active": { "type": "boolean" }
+      }
+    },
+    "WebAsset": {
+      "title": "Веб-ассет",
+      "description": "Данные, захваченные из браузера Libron",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "content": { "type": "string" },
+        "type": { "type": "string", "enum": ["text", "image", "link"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "title", "url", "type"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": "User", "description": "Профили пользователей" },
+    "/projects/{projectId}": { "schema": "Project", "description": "Книжные проекты" },
+    "/projects/{projectId}/chapters/{chapterId}": { "schema": "Chapter", "description": "Главы проекта" },
+    "/projects/{projectId}/characters/{characterId}": { "schema": "Character", "description": "Персонажи проекта" },
+    "/projects/{projectId}/locations/{locationId}": { "schema": "Location", "description": "Локации проекта" },
+    "/projects/{projectId}/timeline/{eventId}": { "schema": "TimelineEvent", "description": "События хронологии" },
+    "/projects/{projectId}/tasks/{taskId}": { "schema": "Task", "description": "Задачи проекта" },
+    "/projects/{projectId}/comments/{commentId}": { "schema": "Comment", "description": "Комментарии и правки" },
+    "/projects/{projectId}/wiki/{entryId}": { "schema": "WikiEntry" },
+    "/projects/{projectId}/moodboards/{boardId}": { "schema": "Moodboard" },
+    "/projects/{projectId}/legal-docs/{docId}": { "schema": "LegalDoc" },
+    "/projects/{projectId}/live-posts/{postId}": { "schema": "LivePost" },
+    "/projects/{projectId}/votes/{voteId}": { "schema": "PlotVote" },
+    "/projects/{projectId}/web-assets/{assetId}": { "schema": "WebAsset", "description": "Захваченные веб-материалы" }
+  }
+}
